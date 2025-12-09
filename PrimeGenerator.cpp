@@ -3,7 +3,7 @@
 #include <time.h>
 
 #define BITS 1024
-#define BYTES (BITS/8)  // 128字节
+#define BYTES (BITS / 8)  // 128字节
 #define MILLER_RABIN_TESTS 40  // Miller-Rabin测试次数
 
 typedef struct {
@@ -14,7 +14,7 @@ typedef struct {
 void printBigInt(BigInt *n) {
     for (int i = 0; i < BYTES; i++) {
         printf("%02x", n->data[i]);
-        if ((i+1) % 16 == 0) printf("\n");
+        if ((i + 1) % 16 == 0) printf("\n");
     }
     if (BYTES % 16 != 0) printf("\n");
 }
@@ -29,13 +29,13 @@ void bigIntZero(BigInt *n) {
 // 大数置1
 void bigIntOne(BigInt *n) {
     bigIntZero(n);
-    n->data[BYTES-1] = 1;
+    n->data[BYTES - 1] = 1;
 }
 
 // 设置大数为指定值
 void bigIntSetValue(BigInt *n, unsigned long value) {
     bigIntZero(n);
-    for (int i = BYTES-1; i >= 0 && value; i--) {
+    for (int i = BYTES - 1; i >= 0 && value; i--) {
         n->data[i] = value & 0xFF;
         value >>= 8;
     }
@@ -61,7 +61,7 @@ void bigIntCopy(BigInt *dest, BigInt *src) {
 // 大数加法: res = a + b
 void bigIntAdd(BigInt *res, BigInt *a, BigInt *b) {
     unsigned int carry = 0;
-    for (int i = BYTES-1; i >= 0; i--) {
+    for (int i = BYTES - 1; i >= 0; i--) {
         unsigned int sum = a->data[i] + b->data[i] + carry;
         res->data[i] = sum & 0xFF;
         carry = sum >> 8;
@@ -71,7 +71,7 @@ void bigIntAdd(BigInt *res, BigInt *a, BigInt *b) {
 // 大数减法: res = a - b (假设a >= b)
 void bigIntSubtract(BigInt *res, BigInt *a, BigInt *b) {
     int borrow = 0;
-    for (int i = BYTES-1; i >= 0; i--) {
+    for (int i = BYTES - 1; i >= 0; i--) {
         int diff = a->data[i] - b->data[i] - borrow;
         borrow = (diff < 0) ? 1 : 0;
         res->data[i] = (diff + 256) & 0xFF;
@@ -92,7 +92,7 @@ void bigIntLeftShift(BigInt *res, BigInt *n, int shift) {
     }
     
     // 先进行位移
-    for (int i = BYTES-1; i >= byteShift; i--) {
+    for (int i = BYTES - 1; i >= byteShift; i--) {
         if (i - byteShift >= 0) {
             unsigned char byte = temp.data[i - byteShift];
             res->data[i] = (byte << bitShift);
@@ -221,35 +221,35 @@ void bigIntMod(BigInt *res, BigInt *a, BigInt *m) {
 // 大数乘法: res = a * b
 void bigIntMultiply(unsigned char res[], BigInt *a, BigInt *b) {
     // 初始化结果数组
-    for(int i = 0; i < 2*BYTES; i++) {
+    for (int i = 0; i < 2 * BYTES; i++) {
         res[i] = 0;
     }
     
     // 标准乘法算法，使用临时数组避免溢出
-    unsigned int temp[2*BYTES] = {0}; // 使用更大的临时数组
+    unsigned int temp[2 * BYTES] = {0}; // 使用更大的临时数组
     
     // 标准乘法算法
-    for (int i = BYTES-1; i >= 0; i--) {
-        for (int j = BYTES-1; j >= 0; j--) {
+    for (int i = BYTES - 1; i >= 0; i--) {
+        for (int j = BYTES - 1; j >= 0; j--) {
             unsigned int product = (unsigned int)a->data[i] * (unsigned int)b->data[j];
-            int pos = (BYTES-1-i) + (BYTES-1-j); // 从低位开始计算位置
-            pos = 2*BYTES - 1 - pos; // 转换为大端序位置
+            int pos = (BYTES - 1 - i) + (BYTES - 1 - j); // 从低位开始计算位置
+            pos = 2 * BYTES - 1 - pos; // 转换为大端序位置
             temp[pos] += product;
         }
     }
     
     // 处理进位
-    for (int i = 2*BYTES-1; i >= 0; i--) {
+    for (int i = 2 * BYTES - 1; i >= 0; i--) {
         if (temp[i] >= 256) {
             if (i > 0) {
-                temp[i-1] += temp[i] >> 8;
+                temp[i - 1] += temp[i] >> 8;
             }
             temp[i] &= 0xFF;
         }
     }
     
     // 将结果复制到res
-    for (int i = 0; i < 2*BYTES; i++) {
+    for (int i = 0; i < 2 * BYTES; i++) {
         res[i] = (unsigned char)(temp[i] & 0xFF);
     }
 }
@@ -270,10 +270,10 @@ void bigIntModMultiply(BigInt *res, BigInt *a, BigInt *b, BigInt *m) {
     BigInt temp_a;
     bigIntCopy(&temp_a, a);
     
-    for(int bit = 0; bit < BYTES * 8; bit++) {
+    for (int bit = 0; bit < BYTES * 8; bit++) {
         int byte_idx = bit / 8;
         int bit_idx = bit % 8;
-        if(byte_idx < BYTES && (b->data[BYTES-1-byte_idx] & (1 << bit_idx))) {
+        if (byte_idx < BYTES && (b->data[BYTES - 1 - byte_idx] & (1 << bit_idx))) {
             BigInt temp_add;
             bigIntAdd(&temp_add, &accumulator, &temp_a);
             bigIntMod(&accumulator, &temp_add, m);
@@ -305,7 +305,7 @@ void modExp(BigInt *res, BigInt *base, BigInt *exp, BigInt *modulus) {
     // 重复平方法
     while (bigIntCompare(&expCopy, &zero) > 0) {
         // 如果当前最低位为1
-        if (expCopy.data[BYTES-1] & 1) {
+        if (expCopy.data[BYTES - 1] & 1) {
             BigInt temp;
             bigIntModMultiply(&temp, &result, &baseMod, modulus);
             bigIntCopy(&result, &temp);
@@ -313,7 +313,7 @@ void modExp(BigInt *res, BigInt *base, BigInt *exp, BigInt *modulus) {
         
         // 指数右移一位
         unsigned char carry = 0;
-        for (int i = BYTES-1; i >= 0; i--) {
+        for (int i = BYTES - 1; i >= 0; i--) {
             unsigned char next_carry = expCopy.data[i] & 1;
             expCopy.data[i] = (expCopy.data[i] >> 1) | (carry ? 0x80 : 0);
             carry = next_carry;
@@ -335,7 +335,7 @@ void generateRandomOdd(BigInt *num) {
         num->data[i] = rand() & 0xFF;
     }
     num->data[0] |= 0x80;       // 确保最高位为1 (保证是1024位)
-    num->data[BYTES-1] |= 0x01; // 确保最低位为1 (保证是奇数)
+    num->data[BYTES - 1] |= 0x01; // 确保最低位为1 (保证是奇数)
 }
 
 // 分解 n-1 = 2^s * d
@@ -349,10 +349,10 @@ void factorNMinusOne(BigInt *n, BigInt *d, unsigned long *s) {
     *s = 0;
     
     // 当d为偶数时循环
-    while ((d->data[BYTES-1] & 1) == 0 && bigIntCompare(d, &tempZero) != 0) {
+    while ((d->data[BYTES - 1] & 1) == 0 && bigIntCompare(d, &tempZero) != 0) {
         // 大整数右移1位（除以2）
         unsigned char carry = 0;
-        for (int i = BYTES-1; i >= 0; i--) {
+        for (int i = BYTES - 1; i >= 0; i--) {
             unsigned char next_carry = d->data[i] & 1;
             d->data[i] = (d->data[i] >> 1) | (carry ? 0x80 : 0);
             carry = next_carry;
@@ -374,7 +374,7 @@ int millerRabinTest(BigInt *n, int k) {
     if (bigIntCompare(n, &two) == 0) return 1;
     
     // 检查偶数
-    if ((n->data[BYTES-1] & 1) == 0) {
+    if ((n->data[BYTES - 1] & 1) == 0) {
         return (bigIntCompare(n, &two) == 0) ? 1 : 0;
     }
     
@@ -439,9 +439,9 @@ int main() {
         attempts++;
         
         // 每1000次尝试打印进度
-       // if (attempts % 1000 == 0) {
-            printf("已尝试 %d 次, 继续搜索...\n", attempts);
-       // }
+        // if (attempts % 1000 == 0) {
+        printf("已尝试 %d 次, 继续搜索...\n", attempts);
+        // }
         
         // 防止无限循环
         if (attempts >= MAX_ATTEMPTS) {
